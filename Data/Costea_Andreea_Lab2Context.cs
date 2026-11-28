@@ -8,5 +8,7 @@ public class Costea_Andreea_Lab2Context(DbContextOptions<Costea_Andreea_Lab2Cont
 
     public DbSet<Costea_Andreea_Lab2.Models.Authors> Authors { get; set; } = default!;
 
+    public DbSet<Costea_Andreea_Lab2.Models.Category> Category { get; set; } = default!;
+
 
 }
