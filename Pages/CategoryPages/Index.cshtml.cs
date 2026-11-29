@@ -1,7 +1,8 @@
+using Costea_Andreea_Lab2.Models;
+using Costea_Andreea_Lab2.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using Costea_Andreea_Lab2.Models;
 
 namespace Costea_Andreea_Lab2.Pages.CategoryPages;
 
@@ -15,9 +16,30 @@ public class IndexModel : PageModel
     }
 
     public IList<Category> Category { get; set; } = default!;
+    public CategoryIndexData CategoryData { get; set; }
+    public int CategoryID { get; set; }
 
-    public async Task OnGetAsync()
+
+    public async Task OnGetAsync(int? id)
     {
-        Category = await _context.Category.ToListAsync();
+        CategoryData = new CategoryIndexData();
+
+        CategoryData.Categories = await _context.Category
+            .Include(i => i.BookCategories)
+            .ThenInclude(c => c.Book)
+            .ThenInclude(b => b.Authors)
+            .OrderBy(i => i.CategoryName)
+            .ToListAsync();
+
+        if (id != null)
+        {
+            CategoryID = id.Value;
+
+            Category category = CategoryData.Categories
+                .Where(i => i.ID == id.Value).Single();
+
+            CategoryData.Books = category.BookCategories
+                .Select(s => s.Book);
+        }
     }
 }
